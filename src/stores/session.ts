@@ -5,7 +5,7 @@ export interface AccountInfo {
   email: string
 }
 
-export const userAccount = ref<AccountInfo | null>(null)
+export const userAccount = ref<AccountInfo | null>(null)//Guarda el usuaro cuando inici sesión
 export const isRegistered = computed(() => userAccount.value !== null)
 
 export function markUserAsRegistered(account: AccountInfo) {

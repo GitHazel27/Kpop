@@ -1,7 +1,10 @@
 <template>
   <header class="site-header">
     <nav class="navbar" aria-label="Navegación principal">
-      <RouterLink class="brand" to="/">K-POP</RouterLink>
+      <RouterLink class="brand" to="/">
+        <img class="brand-icon" :src="brandIcon" alt="">
+        <span>K-POP</span>
+      </RouterLink>
       <MusicPlayer />
       <input class="menu-toggle-input" id="menu-toggle" type="checkbox" aria-label="Abrir o cerrar menú">
         <label class="menu-toggle" for="menu-toggle" aria-hidden="true">☰</label>
@@ -80,6 +83,7 @@ import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { cartItemCount, isCartOpen } from '@/composables/cart'
 import MusicPlayer from './MusicPlayerYouTube.vue'
+import brandIcon from '@/assets/img/iconoKPOP.jpeg'
 const route = useRoute();
 const showFavs = ref(false)
 import {group} from '@/data/grupos';
@@ -125,10 +129,26 @@ const slides = [...messages, messages[0]]
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   color: #f42c84;
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.08em;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.brand span{
+  font-weight: 700;
+}
+
+.brand-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .nav-link {
