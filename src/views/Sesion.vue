@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { markUserAsRegistered, tomarPaginaAnterior } from '@/stores/session'
 
 const router = useRouter()
-const mode = ref<'login' | 'register'>('login')
+const mode = ref<'login' | 'register'>('login')//solo acepta dos variables
 const name = ref('')
 const email = ref('')
 const password = ref('')

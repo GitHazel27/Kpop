@@ -10,11 +10,12 @@ export const isRegistered = computed(() => userAccount.value !== null)
 
 export function markUserAsRegistered(account: AccountInfo) {
   userAccount.value = account
-}
+} //Guarda la cuenta
 
 // Página en la que estaba el usuario antes de entrar a /sesion
 export const paginaAnterior = ref<string | null>(null)
 
+//Guarda la ruta
 export function guardarPaginaAnterior(ruta: string) {
   paginaAnterior.value = ruta
 }

@@ -3,6 +3,7 @@ import { describe, expect, test} from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils' //Monta el componente y permite interactuar con él
 import Sesion from '@/views/Sesion.vue'
 
+//existe iniciar sesión y registrarse
 const botonDeModo = (wrapper: VueWrapper, texto: string) =>
   wrapper.findAll('.mode-switch button').find((boton) => boton.text() === texto)
 

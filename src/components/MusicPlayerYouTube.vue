@@ -45,6 +45,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { canciones } from '@/data/canciones'
 
+//YT API
 interface YTPlayer {
   playVideo(): void
   pauseVideo(): void
@@ -73,26 +74,30 @@ type YTWindow = Window & {
 }
 
 const host = ref<HTMLDivElement | null>(null)
-const open = ref(false)
+const open = ref(false)//el panel
 const ready = ref(false)
 const playing = ref(false)
 const volume = ref(70)
-const current = ref(0)
-const cancion = computed(() => canciones[current.value]!)
+const current = ref(0)//canción actual
+const cancion = computed(() => canciones[current.value]!)//se actualiza solo cuando cambia current
 
-let player: YTPlayer | null = null
+let player: YTPlayer | null = null//objeto reproductor
 let errores = 0
 
 // Carga el script de la API de YouTube una sola vez.
+//Devuelve una promesa
 function cargarApi(): Promise<void> {
   return new Promise((resolve) => {
     const w = window as YTWindow
+    //si la api se había descargado regresa el resolve
     if (w.YT?.Player) return resolve()
+    //cuando termine la función, ejecuta lo de antes y avisa
     const anterior = w.onYouTubeIframeAPIReady
     w.onYouTubeIframeAPIReady = () => {
       anterior?.()
       resolve()
     }
+    //si el archivo no existe, crea script para descargarlo
     if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
       const s = document.createElement('script')
       s.src = 'https://www.youtube.com/iframe_api'
@@ -102,31 +107,34 @@ function cargarApi(): Promise<void> {
 }
 
 onMounted(async () => {
-  await cargarApi()
+  await cargarApi()//espera aquí
   const YT = (window as YTWindow).YT
   if (!YT || !host.value) return
 
   // La API reemplaza el elemento por un iframe, así que se le da uno propio
-  // para que Vue no pierda la referencia de `host`.
+  // para que Vue no pierda la referencia de host.
   const el = document.createElement('div')
   host.value.appendChild(el)
 
+  //crea el reproductor
   player = new YT.Player(el, {
     width: '100%',
     height: '100%',
     videoId: canciones[0]!.youtubeId,
     playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
     events: {
+      //cuando el vieo está listo actuva los botones
       onReady: () => {
         ready.value = true
         player?.setVolume(volume.value)
       },
+      //ya empezó
       onStateChange: (e) => {
         playing.value = e.data === YT.PlayerState.PLAYING
         if (e.data === YT.PlayerState.PLAYING) errores = 0
         if (e.data === YT.PlayerState.ENDED) next()
       },
-      // Si un video no se puede reproducir, salta al siguiente (máx. una vuelta).
+      // Si un video no se puede reproducir, salta al siguiente
       onError: () => {
         if (++errores < canciones.length) next()
       },
@@ -134,9 +142,12 @@ onMounted(async () => {
   })
 })
 
+//para liberar recursos
 onBeforeUnmount(() => player?.destroy())
 
+//slatar cnaciones
 function irA(indice: number) {
+  //actualiza que cancion suena
   current.value = (indice + canciones.length) % canciones.length
   player?.loadVideoById(canciones[current.value]!.youtubeId)
 }

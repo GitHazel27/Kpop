@@ -22,6 +22,7 @@ const orderNumber = ref('')
 const confirmedEmail = ref('')
 const confirmedTotal = ref(0)
 
+//Recibe el emit del hijo
 function receiveCheckout(payload: CheckoutRequest) {
   if (!isRegistered.value) {
     closeCart()
@@ -40,6 +41,7 @@ function closeCart() {
   stage.value = 'cart'
 }
 
+//copia el correo  y el tota, genera la oden y cambia a la confirmación
 function confirmPurchase() {
   if (!isRegistered.value || !checkout.value) {
     closeCart()
@@ -68,7 +70,7 @@ function continueShopping() {
 </script>
 
 <template>
-  <div class="checkout-overlay" @click.self="closeCart" @keydown.esc.window="closeCart">
+  <div class="checkout-overlay" @click.self="closeCart" @keydown.esc.window="closeCart"><!--Cierra la ventana con esc-->
     <Cart
       v-if="stage === 'cart'"
       @close="closeCart"

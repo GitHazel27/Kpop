@@ -28,13 +28,14 @@ const categoryList: { key: Category; label: string }[] = [
   { key: 'cumple', label: 'Cumpleaños' },
 ]
 
+//Traduce la categoría en nombre 
 const categoryLabel = Object.fromEntries(
   categoryList.map(c => [c.key, c.label])
 ) as Record<Category, string>
 
 const activeCategories = ref<Category[]>(categoryList.map(c => c.key))
 const router = useRouter()
-const selected = ref<SelectedEvent | null>(null)
+const selected = ref<SelectedEvent | null>(null)//Evento seleccionado, si no hay es null
 const selectedActions = ref<string[]>([])
 
 const toggleCategory = (key: Category) => {
@@ -43,15 +44,18 @@ const toggleCategory = (key: Category) => {
     : [...activeCategories.value, key]
 }
 
+//guarda type action
 const isAction = (value: unknown): value is Action =>
   value === 'like' || value === 'avisar' || value === 'asistir'
 
+//objeto de búsqueda
 const actionLabel = (action: Action) => ({
   like: 'Me gusta',
   avisar: 'Avisarme',
   asistir: 'Asistiré al evento'
 })[action]
 
+//iconos de action
 const actionIcon = (action: Action, isSelected: boolean) => {
   if (action === 'like') return isSelected ? '♥' : '♡'
   if (action === 'avisar') return '🔔'
@@ -79,6 +83,7 @@ const visibleEvents = computed(() =>
     }))
 )
 
+//Escribir la fecha en español
 const formatWhen = (date: Date | null, allDay: boolean) => {
   if (!date) return ''
   return new Intl.DateTimeFormat(
@@ -87,6 +92,7 @@ const formatWhen = (date: Date | null, allDay: boolean) => {
   ).format(date)
 }
 
+//recibe e, objeto del click y destructura event
 const onEventClick = ({ event }: EventClickArg) => {
   const { category, place, description, actions } = event.extendedProps
   selected.value = {
@@ -101,21 +107,21 @@ const onEventClick = ({ event }: EventClickArg) => {
 
 const calendarOptions = computed<CalendarOptions>(() => ({
   plugins: [dayGridPlugin, interactionPlugin],
-  initialView: 'dayGridMonth',
+  initialView: 'dayGridMonth',//vista de mes
   locale: esLocale,
-  firstDay: 1,
+  firstDay: 1,//la semana empieza en lunes
   height: 'auto',
   fixedWeekCount: false,
   eventDisplay: 'list-item',
   displayEventTime: false,
-  dayMaxEvents: 3,
+  dayMaxEvents: 3,//máximo 3 eventos por día
   moreLinkText: n => `+${n} más`,
   headerToolbar: {
     left: 'prev,next today',
     center: 'title',
     right: ''
   },
-  events: visibleEvents.value,
+  events: visibleEvents.value,//eventos filtrados
   eventClick: onEventClick
 }))
 </script>

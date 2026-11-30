@@ -14,7 +14,7 @@
               :class="{ 'nav-link-current': route.name === 'inicio' && route.hash !== '#knews' }"
               :to="{ name: 'inicio' }"
               active-class="nav-link-route-active"
-            >
+            ><!--Distingue el inicio y k-news-->
               Inicio
             </RouterLink>
             <div class="dropdown"

@@ -10,10 +10,13 @@ const cartProducts = computed(() =>
     .filter((product) => (quantities.value[product.id] ?? 0) > 0)
     .map((product) => ({ ...product, quantity: quantities.value[product.id] ?? 0 })),
 )
+
+//sumar precio por la cantidad de cada producto
 const subtotal = computed(() =>
   cartProducts.value.reduce((total, product) => total + product.precio * product.quantity, 0),
 )
 
+//tipo de moneda
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
@@ -26,6 +29,7 @@ const emit = defineEmits<{
   checkout: [payload: CheckoutRequest]
 }>()
 
+//manda el emit al padre si hay cuenta
 function startCheckout() {
   if (!userAccount.value) return
   emit('checkout', { account: userAccount.value, total: subtotal.value })

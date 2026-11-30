@@ -5,8 +5,8 @@ import { useContador } from '@/composables/useContador'
 import { useRouter } from 'vue-router'
 import { isRegistered } from '@/stores/session'
 
-const { quantities, incrementar, decrementar } = useContador()
-const router = useRouter()
+const { quantities, incrementar, decrementar } = useContador()//desestructuración
+const router = useRouter()//navegar
 
 // Sin sesión iniciada no se agrega nada al carrito: manda al inicio de sesión.
 function agregar(productId: number) {
@@ -16,7 +16,7 @@ function agregar(productId: number) {
   }
   incrementar(productId)
 }
-const { grupoSeleccionado, grupos, productosFiltrados } = useFiltro(catalogo);
+const { grupoSeleccionado, grupos, productosFiltrados } = useFiltro(catalogo);//destructuración
 </script>
 
 <template>
@@ -34,7 +34,7 @@ const { grupoSeleccionado, grupos, productosFiltrados } = useFiltro(catalogo);
         <option v-for="grupo in grupos" :key="grupo" :value="grupo">
           {{ grupo }}
         </option>
-      </select>
+      </select><!--El vmodel conecta el select con grupoSeleccionado-->
     </div>
 
     <div v-if="productosFiltrados.length" class="product-grid">

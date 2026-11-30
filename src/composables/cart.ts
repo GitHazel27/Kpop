@@ -7,7 +7,7 @@ export interface CheckoutRequest {
   total: number
 }
 
-export const quantities = ref<Record<number, number>>({})
+export const quantities = ref<Record<number, number>>({})//Objeto con id de producto y cantidad
 export const isCartOpen = ref(false)
 
 export const cartItemCount = computed(() =>

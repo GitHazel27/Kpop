@@ -6,9 +6,9 @@ import { useContador } from '@/composables/useContador'
 import { group } from '@/data/grupos'
 import { isRegistered } from '@/stores/session'
 
-const route = useRoute()
+const route = useRoute()//Lee la ruta
 const { quantities, incrementar, decrementar } = useContador()
-const router = useRouter()
+const router = useRouter()//Para navegar
 
 // Sin sesión iniciada no se agrega nada al carrito: manda al inicio de sesión.
 function agregar(productId: number) {
@@ -18,14 +18,17 @@ function agregar(productId: number) {
   }
   incrementar(productId)
 }
+//Encientra el grupo por el id
 const artist = computed(() => {
   const id = Number(route.params.id)
   return group.find((item) => item.id === id)
 })
+//Filttra el catálogo por el nombre del grupo
 const artistProducts = computed(() =>
   catalogo.filter((product) => product.grupo === artist.value?.nombre),
 )
 
+//Convierte el enlace de yt en uno para incrustar
 function getYoutubeEmbedUrl(url?: string) {
   if (!url) return ''
 
