@@ -351,7 +351,7 @@ const slides = [...messages, messages[0]]
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .navbar {
     flex-wrap: wrap;
     gap: 0;
