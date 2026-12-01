@@ -1,21 +1,41 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { markUserAsRegistered, tomarPaginaAnterior } from '@/stores/session'
+import { obtenerTokenRecaptcha, precargarRecaptcha } from '@/composables/useRecaptcha'
 
 const router = useRouter()
-const mode = ref<'login' | 'register'>('login')//solo acepta dos variables
+const mode = ref<'login' | 'register'>('login')
 const name = ref('')
 const email = ref('')
 const password = ref('')
 
-function submitForm() {
-  markUserAsRegistered({
-    name: name.value || email.value.split('@')[0] || 'Usuario',
-    email: email.value,
-  })
-  // Vuelve a la página en la que estaba; si no hay, va al inicio.
-  void router.push(tomarPaginaAnterior() ?? { name: 'inicio' })
+const enviando = ref(false)
+const errorCaptcha = ref('')
+
+// Carga reCAPTCHA al abrir la página para que el token esté listo al enviar.
+onMounted(precargarRecaptcha)
+
+async function submitForm() {
+  errorCaptcha.value = ''
+  enviando.value = true
+  try {
+    // reCAPTCHA v3 es invisible: Google devuelve un token por cada acción.
+    const token = await obtenerTokenRecaptcha(mode.value)
+    // El token debe enviarse a un servidor para verificarlo con la clave secreta.
+    console.info('Token reCAPTCHA v3:', token)
+
+    markUserAsRegistered({
+      name: name.value || email.value.split('@')[0] || 'Usuario',
+      email: email.value,
+    })
+    // Vuelve a la página en la que estaba; si no hay, va al inicio.
+    void router.push(tomarPaginaAnterior() ?? { name: 'inicio' })
+  } catch {
+    errorCaptcha.value = 'No se pudo verificar que no eres un robot. Intenta de nuevo.'
+  } finally {
+    enviando.value = false
+  }
 }
 </script>
 
@@ -86,11 +106,17 @@ function submitForm() {
         />
       </label>
 
-      <button class="submit-button" type="submit">
-        {{ mode === 'login' ? 'Entrar' : 'Crear cuenta' }}
+      <p v-if="errorCaptcha" class="captcha-error" role="alert">{{ errorCaptcha }}</p>
+
+      <button class="submit-button" type="submit" :disabled="enviando">
+        {{ enviando ? 'Verificando...' : mode === 'login' ? 'Entrar' : 'Crear cuenta' }}
       </button>
-      <p class="demo-note">
-        Formulario de demostración.
+      <p class="captcha-note">
+        Este sitio está protegido por reCAPTCHA y se aplican la
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+        y los
+        <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Términos de servicio</a>
+        de Google.
       </p>
     </form>
   </section>
@@ -199,11 +225,36 @@ h1 {
   outline-offset: 3px;
 }
 
-.demo-note {
+.submit-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.captcha-error {
   margin: 1rem 0 0;
+  color: #c0245f;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.captcha-note {
+  margin: 0.5rem 0 0;
   color: #746b77;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   line-height: 1.5;
   text-align: center;
+}
+
+.captcha-note a {
+  color: #f42c84;
+}
+
+</style>
+
+<!-- Sin "scoped": la insignia de reCAPTCHA la crea Google fuera de este componente.
+     Se oculta porque el aviso con los enlaces ya aparece en el formulario. -->
+<style>
+.grecaptcha-badge {
+  visibility: hidden;
 }
 </style>
