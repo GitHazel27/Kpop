@@ -38,6 +38,7 @@
             </RouterLink>
             <RouterLink class="nav-link" to="/merch">Merch</RouterLink>
             <RouterLink class="nav-link" to="/eventos">Eventos</RouterLink>
+            <RouterLink v-if="isRegistered" class="nav-link" to="/historial">Mis pedidos</RouterLink>
             <RouterLink class="nav-sesion" to="/sesion">
               <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M6 8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8C18 11.3137 15.3137 14 12 14C8.68629 14 6 11.3137 6 8Z" fill="currentColor"/>
@@ -84,6 +85,7 @@ import { useRoute } from 'vue-router';
 import { cartItemCount, isCartOpen } from '@/composables/cart'
 import MusicPlayer from './MusicPlayerYouTube.vue'
 import brandIcon from '@/assets/img/iconoKPOP.jpeg'
+import { isRegistered } from '@/stores/session'
 const route = useRoute();
 const showFavs = ref(false)
 import {group} from '@/data/grupos';
@@ -349,7 +351,7 @@ const slides = [...messages, messages[0]]
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1000px) {
   .navbar {
     flex-wrap: wrap;
     gap: 0;

@@ -6,6 +6,7 @@ import Merch from '@/views/Merch.vue'
 import Artistas from '@/views/Artistas.vue'
 import GrupoDet from '@/views/GrupoDet.vue'
 import Eventos from '@/views/Eventos.vue'
+import Historial from '@/views/Historial.vue'
 import { guardarPaginaAnterior } from '@/stores/session'
 
 const routes = [
@@ -16,7 +17,8 @@ const routes = [
     {path: '/merch' ,name:'merch' ,component: Merch},
     {path: '/grupos' ,name:'grupos' ,component: Artistas},
     {path: '/grupos/:id' ,name:'grupo-det' ,component: GrupoDet},
-    {path: '/eventos' ,name:'eventos' ,component: Eventos}
+    {path: '/eventos' ,name:'eventos' ,component: Eventos},
+    {path: '/historial' ,name:'historial' ,component: Historial}
   ]
   
 const router = createRouter({

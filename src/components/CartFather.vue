@@ -2,7 +2,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Cart from '@/views/Cart.vue'
-import { limpiarCarrito, isCartOpen, type CheckoutRequest } from '@/composables/cart'
+import { limpiarCarrito, isCartOpen, quantities, type CheckoutRequest } from '@/composables/cart'
+import { catalogo } from '@/data/catalogo'
+import { agregarPedido } from '@/stores/historial'
 import { isRegistered } from '@/stores/session'
 
 type CheckoutStage = 'cart' | 'payment' | 'confirmation'
@@ -41,7 +43,7 @@ function closeCart() {
   stage.value = 'cart'
 }
 
-//copia el correo  y el tota, genera la oden y cambia a la confirmación
+//copia el correo y el total, genera la orden y cambia a confirmacion 
 function confirmPurchase() {
   if (!isRegistered.value || !checkout.value) {
     closeCart()
@@ -52,6 +54,24 @@ function confirmPurchase() {
   confirmedEmail.value = customerEmail.value
   confirmedTotal.value = checkout.value.total
   orderNumber.value = `KPB-${Date.now().toString().slice(-6)}`
+
+  // Se guarda el pedido ANTES de vaciar el carrito, porque después se pierden los productos.
+  agregarPedido({
+    numero: orderNumber.value,
+    fecha: new Date().toISOString(),
+    cuenta: checkout.value.account.email,
+    metodoPago: paymentMethod.value,
+    total: checkout.value.total,
+    productos: catalogo
+      .filter((producto) => (quantities.value[producto.id] ?? 0) > 0)
+      .map((producto) => ({
+        id: producto.id,
+        titulo: producto.titulo,
+        precio: producto.precio,
+        cantidad: quantities.value[producto.id] ?? 0,
+      })),
+  })
+
   limpiarCarrito()
   stage.value = 'confirmation'
 }
@@ -63,6 +83,11 @@ function formatCurrency(amount: number) {
   }).format(amount)
 }
 
+function verHistorial() {
+  closeCart()
+  void router.push({ name: 'historial' })
+}
+
 function continueShopping() {
   closeCart()
   void router.push({ name: 'merch' })
@@ -70,7 +95,7 @@ function continueShopping() {
 </script>
 
 <template>
-  <div class="checkout-overlay" @click.self="closeCart" @keydown.esc.window="closeCart"><!--Cierra la ventana con esc-->
+  <div class="checkout-overlay" @click.self="closeCart" @keydown.esc.window="closeCart">
     <Cart
       v-if="stage === 'cart'"
       @close="closeCart"
@@ -194,6 +219,9 @@ function continueShopping() {
       </div>
       <button class="pay-button" type="button" @click="continueShopping">
         SEGUIR EXPLORANDO K-POP
+      </button>
+      <button class="history-button" type="button" @click="verHistorial">
+        VER MIS PEDIDOS
       </button>
     </section>
   </div>
@@ -356,6 +384,27 @@ function continueShopping() {
 
 .pay-button:hover {
   background: #e51d6d;
+}
+
+.history-button {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fa267b;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #fa267b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  margin-top: 0.75rem;
+}
+
+.history-button:hover {
+  background: rgb(250 38 123 / 12%);
 }
 
 .confirmation-panel {
